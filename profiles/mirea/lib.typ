@@ -2,31 +2,19 @@
 // Положение РТУ МИРЭА о ВКР бакалавра, 1.2.1, пп. 5.1, 5.3, разд. 6.
 // https://www.mirea.ru/docs/177322/
 // Приоритет у действующего листа задания и методических указаний кафедры.
-#import "../src/style.typ": report
-#import "../src/structure.typ": section, contents
+#import "../../core/lib.typ": report, section, contents, profile
+#let base = profile(document: "настоящей работе")
 
-#let university = (
-  ministry: "МИНОБРНАУКИ РОССИИ",
-  type: "Федеральное государственное бюджетное образовательное учреждение высшего образования",
-  name: "МИРЭА – Российский технологический университет",
-  short: "РТУ МИРЭА",
-  city: "Москва",
-)
-
-// Пример подразделения. Профиль подготовки и кафедра — разные поля.
-// https://www.mirea.ru/education/the-institutes-and-faculties/institut-informatsionnykh-tekhnologiy/the-structure-of-the-institute/department-of-instrumental-and-applied-software/
-#let iit = (
-  institute: "Институт информационных технологий",
-  department: "Кафедра инструментального и прикладного программного обеспечения",
-  program: "09.03.04 Программная инженерия",
-)
+#import "university.typ": university
+#import "course-2026.typ": course-2026
+#import "iit.typ": iit
 
 // Внешний бланк допускает готовые страницы, например form-page(read("title.pdf", encoding: none)).
 // При изменении полей только для бланка применяется локальный set page.
 // Базовый профиль продолжает счёт страниц. Брендбук не меняет текст записки.
-#let study(body, title: none, assignment: none, font: "Times New Roman") = {
+#let study(body, title: none, assignment: none, style: (:), font: auto) = {
   assert(title != none, message: "Передайте титульный лист по бланку своей кафедры.")
-  show: report.with(font: font)
+  show: report.with(style: profile(base, style), font: font)
   title
   if assignment != none {
     pagebreak(weak: true)
@@ -74,3 +62,5 @@
   text(summary)
 }
 #let bachelor-contents() = contents(title: [Оглавление])
+
+#import "assignment-2026.typ": assignment-2026

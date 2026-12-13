@@ -10,6 +10,7 @@ import subprocess as sp
 import tempfile
 
 import pdfplumber
+import test_profiles
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,13 +156,14 @@ def main():
         raise SystemExit("Запустите без -O для проверки утверждений.")
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        for name in ("src", "profiles", "examples", "tests"):
+        for name in ("core", "profiles", "examples", "tests"):
             shutil.copytree(ROOT / name, root / name, ignore=shutil.ignore_patterns("*.pdf"))
         shutil.copy(ROOT / "lib.typ", root / "lib.typ")
         files = {f.stem: build(f) for d in ("examples", "tests") for f in (root / d).glob("*.typ")}
         geometry(files)
         semantics(files)
         fixtures(root)
+        test_profiles.check(root)
 
 
 if __name__ == "__main__":

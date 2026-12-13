@@ -1,0 +1,27 @@
+title: ГОСТ 7.32-2017 для Typst
+href: index.md
+items:
+  - name: Начало работы
+    href: index.md
+  - name: Каталог примеров
+    href: samples.md
+  - name: Атлас по страницам
+    href: atlas.md
+  - name: Профили и настройки
+    href: profiles.md
+  - name: Карта норм
+    href: rules.md
+  - name: Написание отчёта
+    href: authoring.md
+  - name: Титул и исполнители
+    href: title.md
+  - name: Рисунки и таблицы
+    href: visuals.md
+  - name: Код и листинги
+    href: code.md
+  - name: Источники и отсылки
+    href: sources.md
+  - name: Профили РТУ МИРЭА
+    href: mirea.md
+  - name: Нормоконтроль
+    href: checks.md

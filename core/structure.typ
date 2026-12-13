@@ -5,7 +5,6 @@
 #let app = state("g732-appendix", none)
 #let letters = "АБВГДЕЖИКЛМНПРСТУФХЦШЩЭЮЯ".clusters()
 #let app-count = counter("g732-apps")
-#let indent = 1.25cm
 #let section(body, outlined: true) = heading(
   level: 1, numbering: none, outlined: outlined, body,
 )
@@ -33,25 +32,25 @@
   } else if it.numbering == none { it.body } else if group == none { number } else { group + "." + number }
 }
 
-#let headings(it) = {
+#let headings(it, cfg) = {
   if it.level == 1 { pagebreak(weak: true) }
   if is-app(it) {
     app-count.step()
     context app.update(section-number(it))
     counter(heading).update(0)
-    for kind in (image, table) { counter(figure.where(kind: kind)).update(0) }
+    for kind in (image, table, raw) { counter(figure.where(kind: kind)).update(0) }
     counter(math.equation).update(0)
   }
-  set text(size: 14pt, weight: if it.level <= 2 { "bold" } else { "regular" }, hyphenate: false)
-  set par(first-line-indent: 0pt, justify: false)
+  set text(size: cfg.size, weight: if it.level <= cfg.bold-depth { "bold" } else { "regular" }, hyphenate: false)
+  set par(first-line-indent: 0pt, justify: false, leading: cfg.heading-leading)
   // 6.2.1, 6.2.3. Сохраняем семантику heading и закладки PDF.
-  block(width: 100%, sticky: true, breakable: false, above: 1em, below: 1em, {
+  block(width: 100%, sticky: true, breakable: false, above: cfg.heading-gap, below: cfg.heading-gap, {
     if is-app(it) {
       align(center)[ПРИЛОЖЕНИЕ~#context section-number(it) \ #it.body]
     } else if it.numbering == none {
       align(center, upper(it.body))
     } else {
-      align(left)[#h(indent)#context section-number(it) #it.body]
+      align(left)[#h(cfg.indent)#context section-number(it) #it.body]
     }
   })
 }
@@ -74,7 +73,7 @@
       } else { it.body }
       let offset = if is-app(it) { 0pt } else { step * (it.level - 1) }
       let width = if it.numbering == none { 0pt } else { measure(prefix + h(0.25em)).width }
-      block(width: 100%, inset: (left: offset), breakable: false, spacing: 0.5em, {
+      block(width: 100%, inset: (left: offset), breakable: false, spacing: par.leading, {
         let page-number = counter(page).at(loc).first()
         grid(
           columns: (1fr, auto), column-gutter: 0.25em, align: left + bottom,

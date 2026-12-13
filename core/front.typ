@@ -1,6 +1,7 @@
 // ГОСТ 7.32-2017, 5.3, 5.5–5.6 и 6.12–6.15.
 // https://online-edu.mirea.ru/mod/resource/view.php?id=823509
 #import "structure.typ": section, app-count
+#import "profile.typ": active
 #import "sources.typ": source-count
 
 // 6.12.1. Считаем объекты по всему отчёту, включая приложения,
@@ -34,14 +35,14 @@
 
 #let glossary(..pairs) = {
   section[Термины и определения]
-  [В настоящем отчёте о НИР применяют следующие термины с соответствующими определениями:]
+  context [В #active.get().document применяют следующие термины с соответствующими определениями:]
   parbreak()
   _pairs(pairs.pos())
 }
 
 #let abbreviations(..pairs) = {
   section[Перечень сокращений и обозначений]
-  [В настоящем отчёте о НИР применяют следующие сокращения и обозначения:]
+  context [В #active.get().document применяют следующие сокращения и обозначения:]
   parbreak()
   _pairs(pairs.pos())
 }

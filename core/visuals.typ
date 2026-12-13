@@ -38,10 +38,16 @@
 
 // 6.5.1 допускает компьютерные распечатки. Представлять короткий
 // фрагмент кода как рисунок — выбор профиля.
-#let code-figure(body, caption: none) = illustration(caption: caption, {
-  set align(left)
-  block(width: 100%, stroke: 0.5pt, inset: 6pt, _compact(body))
-})
+#import "listing.typ": code-block
+#let code-figure(body, caption: none, ..options) = illustration(
+  caption: caption, code-block(body, ..options),
+)
+
+#let listing(body, caption: none, ..options) = {
+  assert(caption != none and caption != [] and caption != "", message: "Добавьте название листинга.")
+  figure(kind: raw, caption: caption, supplement: none, numbering: _number,
+    code-block(body, split: true, ..options))
+}
 
 // Входные данные остаются настоящей таблицей. Первая строка содержит
 // заголовки граф. Размер шрифта в ячейках допускает уменьшение по 6.6.7.
@@ -60,46 +66,58 @@
 
 // 6.6.3. Номер и название входят в повторяемую головку. Реальная
 // страница первой строки учитывает перенос таблицы целиком на новый лист.
-#let _table(it) = context {
-  let cols = it.body.columns
-  let rows = it.body.children
+#let _table(it, cfg) = context {
+  let code = it.kind == raw
+  let cols = if code { (1fr,) } else { it.body.columns }
+  let rows = if code { () } else { it.body.children }
   let title = table.cell(
     colspan: cols.len(), align: left, stroke: none, inset: (x: 0pt, top: 0pt, bottom: 5pt),
     context {
-      set text(size: 14pt, hyphenate: false)
+      set text(size: cfg.size, hyphenate: false)
       set par(leading: 0pt, spacing: 0pt)
       let n = _at(it)
       if here().page() == it.location().page() {
-        [Таблица~#n — #it.caption.body]
+        [#(if code { "Листинг" } else { "Таблица" })~#n — #it.caption.body]
       } else {
-        [Продолжение таблицы~#n]
+        [Продолжение #(if code { "листинга" } else { "таблицы" })~#n]
       }
     },
   )
-  set text(size: 12pt)
+  set text(size: cfg.small)
   set align(left)
   // Сохраняем компактные строки целиком. Для заведомо длинной строки
   // можно явно указать table.cell(breakable: true) в каждой её ячейке.
   set table.cell(breakable: false)
-  set par(first-line-indent: 0pt, justify: false, leading: 0.5em, spacing: 0.5em)
-  table(
+  set par(first-line-indent: 0pt, justify: false, leading: cfg.table-leading, spacing: cfg.table-leading)
+  if code {
+    table(columns: cols, stroke: none, inset: 0pt, table.header(title),
+      table.cell(breakable: true, it.body))
+  } else { table(
     columns: cols,
-    stroke: 0.5pt,
-    inset: (x: 4pt, y: 3pt),
+    stroke: cfg.stroke,
+    inset: cfg.cell-inset,
     align: (x, y) => if y == 1 { center + horizon } else { left + horizon },
     table.header(title, ..rows.first().children),
     ..rows.slice(1),
-  )
+  ) }
 }
 
 #let managed-figure(it) = it.numbering == _number
 
-#let visuals(body) = {
+#let visuals(body, cfg: none) = {
   show figure.caption.where(kind: image, numbering: _number): it => {
     align(center, _compact([Рисунок~#it.counter.display(_number) — #it.body]))
   }
+  show figure.where(kind: image, numbering: _number): it => layout(area => {
+    let box = measure(it, width: area.width)
+    assert(box.height <= page.height - cfg.margins.top - cfg.margins.bottom + 0.1pt,
+      message: "Рисунок вместе с подписью выходит за пределы листа. Разделите его или вынесите код в приложение.")
+    it
+  })
   show figure.where(kind: table, numbering: _number): set block(breakable: true)
-  show figure.where(kind: table, numbering: _number): _table
+  show figure.where(kind: raw, numbering: _number): set block(breakable: true)
+  show figure.where(kind: table, numbering: _number): it => _table(it, cfg)
+  show figure.where(kind: raw, numbering: _number): it => _table(it, cfg)
   show ref.where(form: "normal"): it => context {
     let dst = it.element
     if dst != none and dst.func() == figure and dst.numbering == _number {

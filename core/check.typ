@@ -36,10 +36,10 @@
   // 6.5.1, 6.6.1, 6.17.2. Проверяем первое упоминание через @метку.
   let refs = query(ref)
   let previous = -1
-  for item in query(figure).filter(x => x.kind in (image, table)) + apps {
+  for item in query(figure).filter(x => x.kind in (image, table, raw)) + apps {
     let loc = item.location()
     if item.func() == figure {
-      assert(managed-figure(item), message: "Для подписи используйте illustration, code-figure или data-table.")
+      assert(managed-figure(item), message: "Для подписи используйте illustration, code-figure data-table или listing.")
     }
     let tag = item.at("label", default: none)
     assert(tag != none, message: "Нет метки у объекта на с. " + str(loc.page()))

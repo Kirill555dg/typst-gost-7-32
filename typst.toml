@@ -1,10 +1,10 @@
 [package]
-name = "gost-732"
-version = "0.1.0"
+name = "gost-7-32"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["Kirill555dg"]
 license = "MIT"
 description = "Шаблон для оформления документов в соответствии с ГОСТ 7.32-2017."
-repository = "https://github.com/Kirill555dg/typst-gost-732"
+repository = "https://github.com/Kirill555dg/typst-gost-7-32"
 compiler = "0.14.2"
 exclude = ["tests", "docs", "*.pdf", ".github"]

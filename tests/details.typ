@@ -1,5 +1,5 @@
 #import "../lib.typ": *
-#import "../profiles/mirea.typ": annotation, bachelor-contents
+#import "../profiles/mirea/lib.typ": annotation, bachelor-contents
 #show: report.with(title-page: false)
 #annotation("Краткое изложение результатов работы.")
 #bachelor-contents()

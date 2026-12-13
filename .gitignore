@@ -8,3 +8,6 @@ __pycache__/
 .venv/
 .env*
 local/
+
+!docs/_files/*.pdf
+_site/

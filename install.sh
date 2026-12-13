@@ -11,11 +11,11 @@ else
 fi
 version=$(awk -F '"' '/^version =/ {print $2; exit}' typst.toml)
 test -n "$version"
-parent="$root/local/gost-732"
+parent="$root/local/gost-7-32"
 dest="$parent/$version"
 mkdir -p "$parent"
 if [ -e "$dest" ] || [ -L "$dest" ]; then
-    for part in typst.toml lib.typ src profiles LICENSE; do
+    for part in typst.toml lib.typ core profiles LICENSE; do
         diff -qr "$part" "$dest/$part" || {
             echo "Другая копия $dest. Сверьте изменения и версию." >&2
             exit 1
@@ -23,7 +23,7 @@ if [ -e "$dest" ] || [ -L "$dest" ]; then
     done
 else
     temp=$(mktemp -d "$parent/.install.XXXXXXXX")
-    cp -R typst.toml lib.typ src profiles LICENSE "$temp/"
+    cp -R typst.toml lib.typ core profiles LICENSE "$temp/"
     mv "$temp" "$dest"
 fi
-printf '#import "@local/gost-732:%s": *\n' "$version"
+printf '#import "@local/gost-7-32:%s": *\n' "$version"
