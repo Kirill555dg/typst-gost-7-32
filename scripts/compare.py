@@ -20,7 +20,7 @@ def main():
     changed = {}
     for filename in sorted(names):
         out = args.out / Path(filename).stem
-        result = sp.run(["pdf-proof", "diff", str(golden / filename),
+        result = sp.run(["typst-office", "diff", str(golden / filename),
                          str(args.candidate / filename), str(out)], stdout=sp.DEVNULL)
         if result.returncode not in (0, 1):
             parser.error(f"Could not compare {filename}")

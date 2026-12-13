@@ -1,6 +1,6 @@
 # ГОСТ 7.32-2017 для Typst
 
-[Сайт проекта](https://kirill555dg.github.io/typst-gost-7-32/) · [Все примеры](docs/samples.md) · [Параметры](docs/profiles.md) · [Наглядное сравнение](https://kirill555dg.github.io/pdf-proof/demo/)
+[Сайт проекта](https://kirill555dg.github.io/typst-gost-7-32/) · [Все примеры](docs/samples.md) · [Параметры](docs/profiles.md) · [Наглядное сравнение](https://kirill555dg.github.io/typst-office/demo/)
 
 Шаблон для оформления документов в соответствии с ГОСТ 7.32-2017. Самостоятельная реализация на Typst под [MIT](LICENSE). Не требует сторонних пакетов. Проверена с Typst 0.14.2. Нужен шрифт Times New Roman, его файлов в репозитории нет.
 

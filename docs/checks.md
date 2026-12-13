@@ -29,7 +29,7 @@
 
 ## Сравнение с принятой версией
 
-Воспроизводимая сборка использует стабильную дату PDF. Собирайте образцы в новую папку. Эталоны в docs/_files не меняются при проверке. Для сравнения установите [PDF Proof](https://kirill555dg.github.io/pdf-proof/).
+Воспроизводимая сборка использует стабильную дату PDF. Собирайте образцы в новую папку. Эталоны в docs/_files не меняются при проверке. Для сравнения установите [Typst Office](https://kirill555dg.github.io/typst-office/).
 
 ```sh
 python3 scripts/examples.py candidate
@@ -46,11 +46,16 @@ python3 scripts/compare.py candidate review
 Для [примера с пунктами](text.md#levels) проверяется шрифт каждой строки заголовка и номера.
 
 ```sh
-pdf-proof roundtrip report.pdf docx word
-pdf-proof roundtrip report.pdf odt writer
+typst-office build main.typ docx word --root . --form-pages 2
+typst-office check-docx word/export.docx
+typst-office build main.typ odt writer --root . --form-pages 2
 ```
 
-[Обратный экспорт в LibreOffice](https://kirill555dg.github.io/pdf-proof/roundtrip.html) проверяет все страницы при 144 dpi без допуска на изменение пикселей.
-Расхождение размеров бумаги также считается изменением.
-Проверяйте отдельно активность ссылок и возможность правки.
-Режим faithful переносит каждую страницу как одно изображение.
+[Typst Office](https://kirill555dg.github.io/typst-office/native.html) собирает эталонный PDF, создаёт редактируемый документ и проверяет результат через LibreOffice.
+Если первых двух бланков нет, уберите параметр или укажите их фактическое количество.
+Для локальной проверки в Microsoft Word на Mac добавьте `--engine both`.
+
+В первую очередь проверьте применимые нормы, исходные бланки, реальные абзацы, поля, шрифты, заголовки и номера в DOCX.
+Сопоставьте текст, таблицы и формулы с эталоном Typst.
+Отличие пикселей между разными редакторами не считается самостоятельным нарушением.
+Утверждённую форму следует заполнять в оригинале, если этого требует вуз.

@@ -48,4 +48,4 @@ typst compile --root . examples/atlas/report.typ atlas.pdf
 
 {% endlist %}
 
-[Научный доклад](https://kirill555dg.github.io/typst-defense-slides/) и [сравнение PDF и экспорт для Office](https://kirill555dg.github.io/pdf-proof/) работают отдельно.
+[Научный доклад](https://kirill555dg.github.io/typst-defense-slides/) и [сравнение PDF и экспорт для Office](https://kirill555dg.github.io/typst-office/) работают отдельно.
