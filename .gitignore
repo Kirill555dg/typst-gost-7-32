@@ -1,0 +1,10 @@
+*.pdf
+*.png
+*.svg
+*.doc*
+*.zip
+.DS_Store
+__pycache__/
+.venv/
+.env*
+local/
