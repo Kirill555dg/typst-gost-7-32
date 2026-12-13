@@ -4,7 +4,7 @@
 #let department = (cell-inset: (x: 8pt), stroke: 0.8pt)
 #let unit = profile(base, institute, department, heading-leading: 0em)
 #let local = profile(unit, margins: (left: 30mm), font: "Libertinus Serif", size: 13pt,
-  bold-depth: 3, heading-gap: 0.6em, justify: false, code-font: "Courier New", code-padding: 9pt)
+  heading-gap: 0.6em, justify: false, code-font: "Courier New", code-padding: 9pt)
 #assert.eq(local.margins, base.margins)
 #assert.eq(local.cell-inset.y, base.cell-inset.y)
 #show: report.with(style: local, title-page: false)

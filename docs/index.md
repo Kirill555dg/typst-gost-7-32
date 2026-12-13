@@ -4,7 +4,10 @@
 
 {% note info "Как выбрать правила" %}
 
-Для отчёта о НИР начните с [карты стандарта](rules.md). Для учебной работы сверьте выданную форму и методичку. Порядок приёма курсовой и выпускной работы различается. [Профиль РТУ МИРЭА](mirea.md) добавляет только явно подключённые элементы.
+Применяйте [требования по области действия](authority.md).
+В основном тексте каждое уточнение должно быть совместимо с применимыми нормами.
+Для [установленных бланков РТУ МИРЭА](mirea.md#forms) сохраняйте форму, выданную для конкретной процедуры.
+См. [карту стандарта](rules.md), [иерархию заголовков](text.md#levels), [термины и сокращения](terms.md) и [оформление ссылок](sources.md#links).
 
 {% endnote %}
 
@@ -13,7 +16,7 @@
 На macOS или Linux понадобятся Typst 0.14.2 и Times New Roman. Исходники и тесты находятся на [GitHub](https://github.com/Kirill555dg/typst-gost-7-32).
 
 ```sh
-git clone --branch v0.2.0 https://github.com/Kirill555dg/typst-gost-7-32.git
+git clone --branch v0.3.0 https://github.com/Kirill555dg/typst-gost-7-32.git
 cd typst-gost-7-32
 ./install.sh
 typst compile --root . examples/atlas/report.typ atlas.pdf
@@ -28,7 +31,7 @@ typst compile --root . examples/atlas/report.typ atlas.pdf
 - Отчёт о НИР
 
   ```typ
-  #import "@local/gost-7-32:0.2.0": *
+  #import "@local/gost-7-32:0.3.0": *
   #show: report
   ```
 
@@ -37,7 +40,7 @@ typst compile --root . examples/atlas/report.typ atlas.pdf
 - Документ с готовым бланком
 
   ```typ
-  #import "@local/gost-7-32:0.2.0": *
+  #import "@local/gost-7-32:0.3.0": *
   #show: mirea.study.with(title: mirea.form-page(read("title.pdf", encoding: none)))
   ```
 

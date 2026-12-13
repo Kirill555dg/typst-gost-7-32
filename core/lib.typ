@@ -2,7 +2,7 @@
 // Область применения и поправки приведены в docs/rules.md.
 #import "title.typ": research-title, contributors
 #import "structure.typ": section, appendix, contents, alphabetic, points
-#import "front.typ": abstract, glossary, abbreviations
+#import "front.typ": abstract, glossary, abbreviations, definitions
 #import "notes.typ": notes, explain
 #import "visuals.typ": illustration, data-table, code-figure, listing
 #import "sources.typ": cite-source, source-list, source-count

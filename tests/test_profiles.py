@@ -190,6 +190,8 @@ def check(root: Path):
     files["window-compact"] = _build(root, sources / "window.typ", "--input", "compact=yes")
     for kind in ("atlas", "bachelor", "course", "compact"):
         _atlas(files[kind], kind)
+    _terms(root, files["atlas"])
+    _text_and_links(root, sources)
     _window(files)
     _code(files)
     _other(files)
@@ -221,3 +223,103 @@ def check(root: Path):
                         encoding="utf-8")
         _build(root, case, error=error)
     print("Проверены профили, интервалы, закладки, подсветка, перенос кода, A3 и ошибки настройки.")
+
+
+def _terms(root, atlas):
+    """Два перечня имеют собственные оси, у общего варианта можно задать одну."""
+    combined = _build(root, root / "examples/profiles/terms.typ")
+    pages = _pages(combined)
+    assert len(pages) == 1 and pages[0].strip().startswith("ОПРЕДЕЛЕНИЯ, ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ")
+    assert "Таблица" not in pages[0]
+    with pdfplumber.open(combined) as pdf:
+        page = pdf.pages[0]
+        assert not page.lines and not page.rects
+        words = page.extract_words()
+        dashes = [w for w in words if w["text"] == "—"]
+        assert len(dashes) == 12
+        for dash in dashes:
+            _near(dash["x0"], LEFT + 45 * MM + 0.6 * 14)
+            start = next(w for w in words if abs(w["top"] - dash["top"]) < 0.2)
+            _near(start["x0"], LEFT)
+        detail = next(w for w in words if w["text"] == "отношение")
+        _near(detail["x0"], dashes[0]["x1"] + 0.4 * 14)
+        # Продолжение первой записи начинается под пояснением.
+        second = next(w for w in words if abs(w["top"] - detail["top"] - 21) < 0.2)
+        _near(second["x0"], detail["x0"])
+    pages = _pages(atlas)
+    assert pages[5].strip().startswith("ТЕРМИНЫ И ОПРЕДЕЛЕНИЯ")
+    assert pages[6].strip().startswith("ПЕРЕЧЕНЬ СОКРАЩЕНИЙ И ОБОЗНАЧЕНИЙ")
+    with pdfplumber.open(atlas) as pdf:
+        positions = []
+        for page in pdf.pages[5:7]:
+            dashes = [w for w in page.extract_words() if w["text"] == "—"]
+            assert len(dashes) == 6
+            positions.append(dashes[0]["x0"])
+            for dash in dashes:
+                _near(dash["x0"], positions[-1])
+        assert positions[0] > positions[1]
+
+    case = root / "tests" / "terms-case.typ"
+    sample = (root / "examples/report.typ").read_text()
+    table = '#import "../examples/atlas/vocabulary.typ": terms, symbols\n'
+    for command, error in (
+        ("#glossary(..terms.slice(0, 1))", None),
+        ("#abbreviations(..symbols.slice(0, 2))", "При одном или двух обозначениях"),
+        ("#abbreviations(..symbols.slice(0, 3))", None),
+        ("#definitions(terms: terms, symbols: symbols)", None),
+        ("#definitions(terms: terms, symbols: symbols.slice(0, 1))", "При одном или двух обозначениях"),
+        ("#glossary(..terms)\n#definitions(terms: terms, symbols: symbols)", "Выберите общий"),
+        ("#abbreviations(..symbols)\n#glossary(..terms)", "Нарушен порядок"),
+        ("#glossary()", "пустой перечень"),
+        ("#glossary(width: 100%, ..terms)", "Ширина первой колонки"),
+    ):
+        case.write_text(sample.replace("#contents()", "#contents()\n" + table + command))
+        _build(root, case, error=error)
+    case.write_text('#import "../lib.typ": *\n#show: report.with(title-page: false)\n'
+                    '#glossary(([Статья], [#lorem(800) Конец]), width: 25%)')
+    pages = _pages(_build(root, case))
+    assert len(pages) > 1 and "Конец" in pages[-1]
+    print("Проверены совмещённый и раздельные перечни, переносы, число обозначений и порядок.")
+
+
+def _text_and_links(root, examples):
+    levels = _build(root, examples / 'levels.typ')
+    with pdfplumber.open(levels) as pdf:
+        rows = [line for p in pdf.pages for line in p.extract_text_lines()]
+        for start, bold in (
+            ("1 Методика", True), ("1.1 Условия", True), ("1.1.1 Испытания", False),
+            ("1.2 Обработка", True), ("1.2.1 Подсчёт", False), ("1.2.1.1 Успешные", False),
+            ("1.2.1.2 Ошибки", False), ("2 Проверка", True), ("2.1 Число", False),
+        ):
+            row = next(line for line in rows if line["text"].startswith(start))
+            assert all(("Bold" in ch["fontname"]) == bold for ch in row["chars"]), start
+    tested = _build(root, examples / "links.typ")
+    reader = PdfReader(tested)
+    annotations = [a.get_object() for pg in reader.pages for a in pg.get("/Annots", [])]
+    assert all(list(a["/Border"]) == [0, 0, 0] for a in annotations)
+    targets = {a["/A"]["/URI"] for a in annotations if "/A" in a}
+    assert targets == {"https://typst.app/", "https://typst.app/docs/reference/model/link/"}
+    internal, = [a for a in annotations if "/Dest" in a]
+    assert internal["/Dest"][0].idnum == reader.pages[1].indirect_reference.idnum
+    with pdfplumber.open(tested) as pdf:
+        assert all(not p.lines and not p.rects for p in pdf.pages)
+        assert all(c["non_stroking_color"] in (0, (0,), (0, 0, 0), None)
+                   for p in pdf.pages for c in p.chars)
+        cited, = [w for w in pdf.pages[0].extract_words(extra_attrs=["fontname"]) if "[1]" in w["text"]]
+        assert "Bold" not in cited["fontname"]
+        words = pdf.pages[0].extract_words()
+        line = next(w for w in words if w["text"] == "Номер")
+        assert abs(line["top"] - cited["top"]) < .1
+        new = next(w for w in words if w["text"] == "Для")
+        _near(new["x0"], LEFT + 12.5 * MM)
+        assert new["top"] > line["top"]
+    invalid = examples / "rule-error.typ"
+    sample = (root / "examples/report.typ").read_text()
+    invalid.write_text(sample.replace("../lib.typ", "../../lib.typ").replace("#show: report", "#show: report.with(style: (bold-depth: 3,))"))
+    _build(root, invalid, error="Полужирный шрифт")
+    invalid.write_text((examples / "levels.typ").read_text().replace("Подсчитывают ответы,",
+                       "#points[Первый][Второй]\nПодсчитывают ответы,"))
+    _build(root, invalid, error="Внутри подпункта")
+    invalid.write_text((examples / "groups.typ").read_text().replace("research: false", "research: true"))
+    _build(root, invalid, error="по порядку первых отсылок")
+    print("Проверены роли заголовков, абзацы, внутренние переходы и URI в PDF.")

@@ -96,7 +96,11 @@
 #let points(..items) = context {
   let parts = items.pos()
   assert(parts.len() > 0, message: "Добавьте хотя бы один пункт.")
-  let nearest = query(selector(heading).before(here())).last()
+  let parents = query(selector(heading).before(here()))
+  assert(parents.len() > 0, message: "Перед points нужен нумерованный раздел.")
+  let nearest = parents.last()
+  // 6.4.5–6. После подпункта идут перечисления. Не создаём пятый уровень.
+  assert(nearest.level < 4, message: "Внутри подпункта используйте перечисление (6.4.6).")
   assert(nearest.numbering != none, message: "Пункты требуют номер родительского раздела.")
   let prefix = section-number(nearest)
   for (i, body) in parts.enumerate() {

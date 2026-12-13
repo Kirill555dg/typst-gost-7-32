@@ -1,6 +1,7 @@
 // Проверки того, что выражается структурой Typst. Полный текст требований:
 // https://online-edu.mirea.ru/mod/resource/view.php?id=823509
 #import "structure.typ": is-app
+#import "profile.typ": active
 #import "visuals.typ": managed-figure
 
 #let check-report(research: true) = context {
@@ -55,9 +56,17 @@
         message: "Объект дальше следующей страницы после ссылки " + repr(tag))
     }
   }
-  // Профиль однокнижной НИР. Проверяем только общие обязательные элементы.
+  // Профиль однокнижной НИР. Проверяем состав и порядок структурных элементов.
   // Для одного автора в п. 5.2.2 предусмотрено исключение.
   if research {
+    // 6.1.1, 6.2.2–3 и 6.16. Проверяем профиль, а не все правила show автора.
+    // https://mpei.ru/Science/ScienceDocuments/Documents/0_GOST_7.32-2017.pdf#page=10
+    assert(active.get().bold-depth == 2,
+      message: "Полужирный шрифт в НИР предназначен для заголовков структурных элементов, разделов и подразделов (6.1.1).")
+    let citations = query(<g732-citation>).map(item => item.value).flatten().dedup()
+    for order in query(<g732-order>) {
+      assert(order.value == citations, message: "Записи должны идти по порядку первых отсылок (6.16).")
+    }
     let start = query(<g732-abstract-start>)
     let finish = query(<g732-abstract-end>)
     if start.len() == 1 and finish.len() == 1 {
@@ -65,8 +74,22 @@
         message: "Текст реферата занимает больше одной страницы (5.3.2.2).")
     }
     let p = counter(page).final().first()
-    let required = ("РЕФЕРАТ", "ВВЕДЕНИЕ", "ЗАКЛЮЧЕНИЕ")
-    if p > 10 { required.insert(1, "СОДЕРЖАНИЕ") }
+    // 4, 5.5–5.6. Термины не входят в число условных обозначений.
+    // 5.6.2–5.6.3 не регулируют случай ровно трёх обозначений.
+    // https://mpei.ru/Science/ScienceDocuments/Documents/0_GOST_7.32-2017.pdf#page=9
+    for part in query(<g732-symbol-count>) {
+      assert(part.value >= 3, message: "При одном или двух обозначениях поясните их при первом упоминании (5.6.3).")
+    }
+    let separate = ("ТЕРМИНЫ И ОПРЕДЕЛЕНИЯ", "ПЕРЕЧЕНЬ СОКРАЩЕНИЙ И ОБОЗНАЧЕНИЙ")
+    let combined = "ОПРЕДЕЛЕНИЯ, ОБОЗНАЧЕНИЯ И СОКРАЩЕНИЯ"
+    let included = separate.filter(name => name in seen)
+    if combined in seen {
+      assert(included.len() == 0, message: "Выберите общий или раздельные перечни (5.6.2).")
+      included.push(combined)
+    }
+    let required = ("РЕФЕРАТ",)
+    if p > 10 or "СОДЕРЖАНИЕ" in seen { required.push("СОДЕРЖАНИЕ") }
+    required += included + ("ВВЕДЕНИЕ", "ЗАКЛЮЧЕНИЕ")
     if query(<g732-list>).len() > 0 { required.push("СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ") }
     let prev = -1
     for name in required {

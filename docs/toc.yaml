@@ -9,10 +9,18 @@ items:
     href: atlas.md
   - name: Профили и настройки
     href: profiles.md
+  - name: Приоритет требований и форм
+    href: authority.md
   - name: Карта норм
     href: rules.md
-  - name: Написание отчёта
+  - name: Как написать записку
+    href: writing.md
+  - name: Сборка отчёта
     href: authoring.md
+  - name: Абзацы и иерархия
+    href: text.md
+  - name: Термины и сокращения
+    href: terms.md
   - name: Титул и исполнители
     href: title.md
   - name: Рисунки и таблицы

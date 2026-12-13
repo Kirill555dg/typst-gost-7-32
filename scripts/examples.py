@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JOBS = {
     "report": "report", "mirea": "mirea", "atlas": "atlas/report",
     **{key: "profiles/" + key for key in ("course", "compact", "bachelor", "listings",
-        "controls", "a3", "volume", "inline", "window", "form", "groups", "cover-2026")},
+        "controls", "levels", "terms", "links", "a3", "volume", "inline", "window", "form", "groups", "cover-2026")},
     "project-2026": "profiles/cover-2026",
     "window-single": "profiles/window",
 }
